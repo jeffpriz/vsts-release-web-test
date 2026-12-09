@@ -1,18 +1,35 @@
-# Node.js with webpack
-# Build a Node.js project using the webpack CLI.
-# Add steps that analyze code, save build artifacts, deploy, and more:
-# https://docs.microsoft.com/azure/devops/pipelines/languages/javascript
+strategy:
+  matrix:
+    linux_node24:
+      imageName: ubuntu-latest
+      nodeVersion: '24.x'
+    windows_node24:
+      imageName: windows-latest
+      nodeVersion: '24.x'
+    macos_node24:
+      imageName: macOS-latest
+      nodeVersion: '24.x'
+    linux_node20:
+      imageName: ubuntu-latest
+      nodeVersion: '20.x'
+    windows_node20:
+      imageName: windows-latest
+      nodeVersion: '20.x'
+    macos_node20:
+      imageName: macOS-latest
+      nodeVersion: '20.x'
 
 pool:
-  vmImage: 'Ubuntu-latest'
+  vmImage: $(imageName)
 
 steps:
 - task: NodeTool@0
   inputs:
-    versionSpec: '12.20.2'
-  displayName: 'Install Node.js'
+    versionSpec: $(nodeVersion)
 
 - script: |
-    npm install -g webpack webpack-cli --save-dev
-    npx webpack --config webpack.config.js
-  displayName: 'npm install, run webpack'
+    npm ci
+    npm run build
+    npm test
+  workingDirectory: ReleaseWebTest
+  displayName: Build and test task

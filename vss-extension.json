@@ -2,7 +2,7 @@
     "manifestVersion": 1,
     "id": "release-web-smoke-test-task",
     "name": "Release Web Smoke Test",
-    "version": "1.0.23",
+    "version": "1.0.24",
     "publisher": "OneLuckiDev",
     "targets": [
         {
