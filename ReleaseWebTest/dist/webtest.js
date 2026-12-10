@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ParseUrls = void 0;
+exports.ParseUrls = ParseUrls;
 var tslib_1 = require("tslib");
 var tl = require("azure-pipelines-task-lib");
 var httprequest = require("request-promise-native");
@@ -183,7 +183,6 @@ function ParseUrls(inputUrls) {
     var urlList = inputUrls.split(',');
     return urlList;
 }
-exports.ParseUrls = ParseUrls;
 ///This function will loop through the array of passed in URLs and call
 /// to individually test them, and will return an overall success status
 function runTestsForAllURLS(urlArray) {
