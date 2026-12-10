@@ -11,6 +11,7 @@ var input_retryCount = 0;
 var input_strictSSL = true;
 var validInputs = false;
 var input_retryDelay = 1000;
+var input_maxHeaderSize;
 function delay(milliseconds) {
     return tslib_1.__awaiter(this, void 0, void 0, function () {
         return tslib_1.__generator(this, function (_a) {
@@ -76,6 +77,17 @@ function validateInputs() {
         tl.error("A StrictSSL input value is required, but not found.");
         validInputs = false;
     }
+    var maxHeaderSize = tl.getInput('maxHeaderSize', false);
+    if (maxHeaderSize) {
+        var value = Number(maxHeaderSize);
+        if (!/^\d+$/.test(maxHeaderSize) || !Number.isSafeInteger(value) || value < 1 || value > 2147483647) {
+            tl.error("Maximum response header size must be a positive integer in bytes, no greater than 2147483647.");
+            validInputs = false;
+        }
+        else {
+            input_maxHeaderSize = value;
+        }
+    }
     //Retry Count input
     try {
         var maxretry = 12;
@@ -129,7 +141,8 @@ function runCheckForUrl(url, retryCount) {
                                     uri: url,
                                     simple: false,
                                     resolveWithFullResponse: true,
-                                    strictSSL: input_strictSSL
+                                    strictSSL: input_strictSSL,
+                                    maxHeaderSize: input_maxHeaderSize
                                 };
                                 tl.debug("Options passed to request: " + JSON.stringify(reqOption));
                                 s = "";

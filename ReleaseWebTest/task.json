@@ -70,6 +70,14 @@
             "required": true,
             "helpMarkDown": "Time to delay after a failed call before attempting a retry",
             "groupName": "advanced"
+        },
+        {
+            "name": "maxHeaderSize",
+            "type": "string",
+            "label": "Maximum response header size (bytes)",
+            "required": false,
+            "helpMarkDown": "Maximum total response header size in bytes. Leave blank to use the Node.js default. Increase this value if the server returns large headers, such as a Content-Security-Policy.",
+            "groupName": "advanced"
         }
     ],
     "execution": {
