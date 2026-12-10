@@ -10,6 +10,7 @@ let input_retryCount:number = 0;
 let input_strictSSL:Boolean = true;
 let validInputs:Boolean = false;
 let input_retryDelay:number = 1000;
+let input_maxHeaderSize:number|undefined;
 
 
 
@@ -102,6 +103,21 @@ function validateInputs()
         validInputs = false;
     }
 
+    let maxHeaderSize = tl.getInput('maxHeaderSize', false);
+    if(maxHeaderSize)
+    {
+        let value = Number(maxHeaderSize);
+        if(!/^\d+$/.test(maxHeaderSize) || !Number.isSafeInteger(value) || value < 1 || value > 2147483647)
+        {
+            tl.error("Maximum response header size must be a positive integer in bytes, no greater than 2147483647.");
+            validInputs = false;
+        }
+        else
+        {
+            input_maxHeaderSize = value;
+        }
+    }
+
     //Retry Count input
     try 
     {
@@ -159,7 +175,8 @@ async function runCheckForUrl(url:string, retryCount:number): Promise<boolean>
                 uri:url,
                 simple:false,
                 resolveWithFullResponse: true,
-                strictSSL: input_strictSSL
+                strictSSL: input_strictSSL,
+                maxHeaderSize: input_maxHeaderSize
             };
 
             tl.debug("Options passed to request: " + JSON.stringify(reqOption));

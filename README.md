@@ -34,6 +34,9 @@ You may also Specify a number of retries, so that if a given call fails when fir
 **strictSSL**
 -- Checkbox to turn on or off stricSSL on the Request.  Turning this off will let the request ignore certificate issues (such as self-signed certificates).
 
+**Maximum response header size (bytes)**
+-- Optional positive integer limit for the total response header size in bytes (up to 2147483647). Leave blank to use the Node.js default. Increase it, for example to 65536, if large response headers cause `HPE_HEADER_OVERFLOW`. This applies to GET responses, including redirects; a HEAD request would still receive response headers.
+
 ## Smoke Test task goals
 
 Simple task to test the availability of a web applicaiton or api after a deployment to verify that there is some expected response.  This allows for a sanity check at the end of the release in to an environment to verify that what was deployed is actually functional.  
