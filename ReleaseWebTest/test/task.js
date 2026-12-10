@@ -2,11 +2,24 @@ const assert = require('assert');
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
-const { execFile } = require('child_process');
+const { execFile, execFileSync } = require('child_process');
 const taskDirectory = process.env.TASK_TEST_DIR;
 const task = require(path.join(taskDirectory, 'task.json'));
 
 describe('task execution', function () {
+    it('does not execute the task when its module is imported', function () {
+        const env = { ...process.env };
+        for (const name of Object.keys(env)) {
+            if (name.startsWith('INPUT_')) delete env[name];
+        }
+        const modulePath = path.join(__dirname, '..', '.build', 'webtest.js');
+        const output = execFileSync(process.execPath, ['-e', 'require(process.argv[1])', modulePath], {
+            env,
+            encoding: 'utf8'
+        });
+        assert.doesNotMatch(output, /Running web site validation tests|##vso\[task\.(issue|complete)/);
+    });
+
     it('stages only the task files and bundled notices', function () {
         assert.deepStrictEqual(fs.readdirSync(taskDirectory).sort(), [
             'LICENSE', 'THIRD-PARTY-NOTICES.txt', 'dist', 'icon.png', 'task.json'

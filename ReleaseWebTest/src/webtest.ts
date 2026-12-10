@@ -312,13 +312,14 @@ async function Run()
     }
 }
 
-//main
-try
+if (require.main === module)
 {
-    Run();
-}
-catch(err)
-{
-    
-    tl.setResult(tl.TaskResult.Failed, "Smoke Test was not valid");
+    try
+    {
+        Run();
+    }
+    catch(err)
+    {
+        tl.setResult(tl.TaskResult.Failed, "Smoke Test was not valid");
+    }
 }
