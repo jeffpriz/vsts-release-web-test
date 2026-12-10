@@ -1,35 +1,63 @@
-strategy:
-  matrix:
-    linux_node24:
-      imageName: ubuntu-latest
-      nodeVersion: '24.x'
-    windows_node24:
-      imageName: windows-latest
-      nodeVersion: '24.x'
-    macos_node24:
-      imageName: macOS-latest
-      nodeVersion: '24.x'
-    linux_node20:
-      imageName: ubuntu-latest
-      nodeVersion: '20.x'
-    windows_node20:
-      imageName: windows-latest
-      nodeVersion: '20.x'
-    macos_node20:
-      imageName: macOS-latest
-      nodeVersion: '20.x'
+jobs:
+- job: Test
+  strategy:
+    matrix:
+      linux_node24:
+        imageName: ubuntu-latest
+        nodeVersion: '24.x'
+      windows_node24:
+        imageName: windows-latest
+        nodeVersion: '24.x'
+      macos_node24:
+        imageName: macOS-latest
+        nodeVersion: '24.x'
+      linux_node20:
+        imageName: ubuntu-latest
+        nodeVersion: '20.x'
+      windows_node20:
+        imageName: windows-latest
+        nodeVersion: '20.x'
+      macos_node20:
+        imageName: macOS-latest
+        nodeVersion: '20.x'
 
-pool:
-  vmImage: $(imageName)
+  pool:
+    vmImage: $(imageName)
 
-steps:
-- task: NodeTool@0
-  inputs:
-    versionSpec: $(nodeVersion)
+  steps:
+  - task: NodeTool@0
+    inputs:
+      versionSpec: $(nodeVersion)
 
-- script: |
-    npm ci
-    npm run build
-    npm test
-  workingDirectory: ReleaseWebTest
-  displayName: Build and test task
+  - script: |
+      npm ci
+      npm run build
+      npm test
+    workingDirectory: ReleaseWebTest
+    displayName: Build and test task
+
+- job: Package
+  dependsOn: Test
+  pool:
+    vmImage: ubuntu-latest
+  steps:
+  - task: NodeTool@0
+    inputs:
+      versionSpec: '24.x'
+
+  - script: |
+      npm ci
+      npm run build
+      npm ci --omit=dev
+      rm -f .taskkey dist/tests/.taskkey
+    workingDirectory: ReleaseWebTest
+    displayName: Build task and install production dependencies
+
+  - script: npx --yes tfx-cli@0.24.2 extension create --manifest-globs vss-extension.json --output-path "$(Build.ArtifactStagingDirectory)/extension.vsix"
+    displayName: Package VSIX
+
+  - task: PublishPipelineArtifact@1
+    inputs:
+      targetPath: '$(Build.ArtifactStagingDirectory)/extension.vsix'
+      artifact: 'extension'
+    displayName: Publish VSIX artifact
