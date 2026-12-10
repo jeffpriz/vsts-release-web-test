@@ -45,6 +45,19 @@ Simple task to test the availability of a web applicaiton or api after a deploym
 ## Requirements
 Since the task is executed by the build agent, your build machines has to have access to the website you are trying to call.
 
+## Build and package
+
+From `ReleaseWebTest`, run `npm ci` and `npm test`. The tests build and stage
+the minified esbuild bundle, then execute a copy of the staged task outside the
+repository so it cannot load the project's dependencies. The bundle targets
+Node.js 24 and must also pass the Node.js 20 tests for the fallback handler.
+
+Run `npm run build` and `npm run stage` to prepare `_package/ReleaseWebTest`.
+With `tfx-cli` installed, `npm run package-extension` builds, stages, and creates
+the VSIX. The extension manifest maps the staged task back to `ReleaseWebTest`;
+source, tests, and `node_modules` are not packaged. The stage includes bundled
+third-party license notices. The `request` dependencies remain unchanged.
+
 ## Release notes
 **1.0.24:** The task prefers the Node.js 24 handler on agents version 4.265.1 or later. Agent version 4.248.0 or later is required; agents without Node.js 24 use the Node.js 20 handler as a temporary fallback. The Node.js 16 handler has been removed.
 

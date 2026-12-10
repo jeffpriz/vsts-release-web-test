@@ -1,10 +1,21 @@
 const assert = require('assert');
+const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const { execFile } = require('child_process');
-const task = require('../task.json');
+const taskDirectory = process.env.TASK_TEST_DIR;
+const task = require(path.join(taskDirectory, 'task.json'));
 
 describe('task execution', function () {
+    it('stages only the task files and bundled notices', function () {
+        assert.deepStrictEqual(fs.readdirSync(taskDirectory).sort(), [
+            'LICENSE', 'THIRD-PARTY-NOTICES.txt', 'dist', 'icon.png', 'task.json'
+        ]);
+        assert.deepStrictEqual(fs.readdirSync(path.join(taskDirectory, 'dist')).sort(), [
+            'webtest.js', 'webtest.js.LEGAL.txt'
+        ]);
+    });
+
     it('declares Node 24 and the Node 20 fallback for the same entry point', function () {
         assert.strictEqual(task.minimumAgentVersion, '4.248.0');
         assert.strictEqual(task.execution.Node24.target, './dist/webtest.js');
@@ -25,7 +36,7 @@ describe('task execution', function () {
         await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
         const baseUrl = `http://127.0.0.1:${server.address().port}`;
         const run = (url, retries) => new Promise((resolve, reject) => {
-            execFile(process.execPath, [path.join(__dirname, '..', task.execution.Node24.target)], {
+            execFile(process.execPath, [path.join(taskDirectory, task.execution.Node24.target)], {
                 env: {
                     ...process.env,
                     INPUT_URL: url,

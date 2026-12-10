@@ -1,5 +1,5 @@
 import * as tl from 'azure-pipelines-task-lib';
-import * as httprequest from 'request-promise-native';
+import httprequest = require('request-promise-native');
 import { setTimeout } from 'timers';
 import { SSL_OP_ALLOW_UNSAFE_LEGACY_RENEGOTIATION } from 'constants';
 

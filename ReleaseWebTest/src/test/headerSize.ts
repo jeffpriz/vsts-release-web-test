@@ -44,7 +44,7 @@ describe('response header size', function() {
             INPUT_MAXHEADERSIZE: maxHeaderSize || ''
         });
         return new Promise((resolve, reject) => {
-            execFile(process.execPath, [path.join(process.cwd(), 'dist', 'webtest.js')], { env: env }, (error, stdout, stderr) => {
+            execFile(process.execPath, [path.join(process.env.TASK_TEST_DIR!, 'dist', 'webtest.js')], { env: env }, (error, stdout, stderr) => {
                 if(error) {
                     reject(error);
                 }

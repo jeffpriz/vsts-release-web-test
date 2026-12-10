@@ -18,7 +18,8 @@
     ],
     "files": [
         {
-            "path": "ReleaseWebTest"
+            "path": "_package/ReleaseWebTest",
+            "packagePath": "ReleaseWebTest"
         },
         {
             "path": "images/icon-small.png",
