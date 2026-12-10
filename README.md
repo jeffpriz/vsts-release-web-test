@@ -44,6 +44,10 @@ Simple task to test the availability of a web applicaiton or api after a deploym
 
 ## Requirements
 Since the task is executed by the build agent, your build machines has to have access to the website you are trying to call.
+
+## Release notes
+**1.0.24:** The task prefers the Node.js 24 handler on agents version 4.265.1 or later. Agent version 4.248.0 or later is required; agents without Node.js 24 use the Node.js 20 handler as a temporary fallback. The Node.js 16 handler has been removed.
+
 ## Images
 ![Smoke web test task preview](images/task.png)
 ![Smoke web test task preview detail](images/input.PNG)

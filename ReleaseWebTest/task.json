@@ -12,9 +12,9 @@
     "version": {
       "Major": "1",
       "Minor": "0", 
-      "Patch": "23"
+      "Patch": "24"
     },
-    "minimumAgentVersion": "2.209.0",
+    "minimumAgentVersion": "4.248.0",
     "instanceNameFormat": "Web Smoke Test $(message)",
     "groups": [
         {
@@ -81,11 +81,11 @@
         }
     ],
     "execution": {
-      "Node16": {
+      "Node20_1": {
         "target": "./dist/webtest.js",
         "argumentFormat": ""
       },
-      "Node20_1": {
+      "Node24": {
         "target": "./dist/webtest.js",
         "argumentFormat": ""
       }
