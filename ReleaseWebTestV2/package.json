@@ -4,10 +4,14 @@
   "description": "This TFS & VSTS Release task can be used to validate that the website you deployed is available and running ",
   "main": "index.js",
   "scripts": {
-    "build": "tsc",
-    "compile": "npm install && npm build",
-    "test": "mocha test/*.js",
-    "package-extension": "tfx extension create --manifest-globs vss-extension.json"
+    "typecheck": "tsc --noEmit",
+    "bundle": "esbuild src/webtest.ts --bundle --platform=node --format=cjs --target=node24 --minify --legal-comments=external --metafile=.build/bundle-meta.json --outfile=.build/bundle/webtest.js",
+    "build": "npm run typecheck && npm run bundle",
+    "compile": "npm run build",
+    "pretest": "npm run build && npm run stage && tsc --outDir .build --declaration false --sourceMap false",
+    "test": "mocha --require ./test/setup.js \"test/*.js\" \".build/test/*.js\"",
+    "stage": "node scripts/stage.js",
+    "package-extension": "npm run build && npm run stage && tfx extension create --manifest-globs vss-extension.json --root .."
   },
   "keywords": [
     "Azure Pipelines",
@@ -24,6 +28,7 @@
     "@types/mocha": "10.0.10",
     "@types/node": "24.10.0",
     "chai": "5.1.2",
+    "esbuild": "0.28.2",
     "mocha": "12.0.3",
     "typescript": "5.7.2"
   },

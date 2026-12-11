@@ -38,7 +38,6 @@ jobs:
 
   - script: |
       npm ci
-      npm run build
       npm test
     workingDirectory: ReleaseWebTestV2
     displayName: Build and test version 2
@@ -63,10 +62,9 @@ jobs:
   - script: |
       npm ci
       npm run build
-      npm ci --omit=dev
-      rm -f .taskkey
+      npm run stage
     workingDirectory: ReleaseWebTestV2
-    displayName: Build version 2 and install production dependencies
+    displayName: Build and stage bundled version 2
 
   - script: npx --yes tfx-cli@0.24.2 extension create --manifest-globs vss-extension.json --output-path "$(Build.ArtifactStagingDirectory)/extension.vsix"
     displayName: Package VSIX

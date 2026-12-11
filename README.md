@@ -10,6 +10,19 @@ You may also Specify a number of retries, so that if a given call fails when fir
 ## Task versions
 Existing pipelines can continue using `oneluckidevWebSmokeTest@1`. To opt in to version 2, change the task reference to `oneluckidevWebSmokeTest@2`; the initial version 2 uses the same inputs and behavior as version 1. The two versions are maintained independently.
 
+## Build and package
+
+From `ReleaseWebTestV2`, run `npm ci` and `npm test`. The tests build and stage
+the minified esbuild bundle, then execute a copy of the staged task outside the
+repository so it cannot load the project's dependencies. The bundle targets
+Node.js 24 and must also pass the Node.js 20 tests for the fallback handler.
+
+Run `npm run build` and `npm run stage` to prepare `_package/ReleaseWebTest/v2`.
+The extension package includes the original version 1 task and the staged
+version 2 bundle, without source, tests, or `node_modules`. The version 2 stage
+includes bundled third-party license notices. The `request` dependencies remain
+unchanged.
+
 ## Input Value usage
 **Url(s)**
  the url or list of URLs to call. The address information should include the protocol desired (http:// or https://).  This may be a list of addresses that are comma separated.

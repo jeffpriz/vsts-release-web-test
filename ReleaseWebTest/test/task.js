@@ -16,7 +16,7 @@ describe('task execution', function () {
         assert.deepStrictEqual(taskV2.inputs, task.inputs);
         assert(extension.files.some(file => file.path === 'ReleaseWebTest' &&
             file.packagePath === 'ReleaseWebTest/v1'));
-        assert(extension.files.some(file => file.path === 'ReleaseWebTestV2' &&
+        assert(extension.files.some(file => file.path === '_package/ReleaseWebTest/v2' &&
             file.packagePath === 'ReleaseWebTest/v2'));
         const contributions = extension.contributions.filter(contribution =>
             contribution.type === 'ms.vss-distributed-task.task' &&

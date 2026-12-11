@@ -1,5 +1,5 @@
 import * as tl from 'azure-pipelines-task-lib';
-import * as httprequest from 'request-promise-native';
+import httprequest = require('request-promise-native');
 import { setTimeout } from 'timers';
 import { SSL_OP_ALLOW_UNSAFE_LEGACY_RENEGOTIATION } from 'constants';
 
@@ -312,13 +312,14 @@ async function Run()
     }
 }
 
-//main
-try
+if (require.main === module)
 {
-    Run();
-}
-catch(err)
-{
-    
-    tl.setResult(tl.TaskResult.Failed, "Smoke Test was not valid");
+    try
+    {
+        Run();
+    }
+    catch(err)
+    {
+        tl.setResult(tl.TaskResult.Failed, "Smoke Test was not valid");
+    }
 }
