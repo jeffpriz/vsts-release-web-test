@@ -64,6 +64,7 @@ jobs:
       npm ci
       npm run build
       npm ci --omit=dev
+      rm -f .taskkey
     workingDirectory: ReleaseWebTestV2
     displayName: Build version 2 and install production dependencies
 

@@ -62,3 +62,4 @@ typings/
 
 # Version 2 build output
 /ReleaseWebTestV2/dist/
+/ReleaseWebTestV2/.taskkey
