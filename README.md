@@ -7,6 +7,9 @@ This task will do a http or https Get call on a url, or a list of urls and check
 You may place multiple URLs in a comma separated string in the URL input, this allows you to easily set up a check on multiple individual servers in a server farm when applicable.
 You may also Specify a number of retries, so that if a given call fails when first called the task will attempt to retry the call.  This allows for applications where the first call may time out or otherwise fail due to any sort of server "spin up" or other issues, but you don't want to fail the release for those situations.
 
+## Task versions
+Existing pipelines can continue using `oneluckidevWebSmokeTest@1`. To opt in to version 2, change the task reference to `oneluckidevWebSmokeTest@2`; the initial version 2 uses the same inputs and behavior as version 1. The two versions are maintained independently.
+
 ## Input Value usage
 **Url(s)**
  the url or list of URLs to call. The address information should include the protocol desired (http:// or https://).  This may be a list of addresses that are comma separated.

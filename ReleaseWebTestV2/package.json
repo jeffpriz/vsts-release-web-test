@@ -1,0 +1,42 @@
+{
+  "name": "vsts-release-web-test",
+  "version": "1.0.0",
+  "description": "This TFS & VSTS Release task can be used to validate that the website you deployed is available and running ",
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc",
+    "compile": "npm install && npm build",
+    "test": "mocha test/*.js",
+    "package-extension": "tfx extension create --manifest-globs vss-extension.json"
+  },
+  "keywords": [
+    "Azure Pipelines",
+    "Azure DevOps",
+    "Release"
+  ],
+  "author": "Jeff Przylucki",
+  "license": "GPL-3.0",
+  "repository": {
+    "url": "https://github.com/jeffpriz/vsts-release-web-test"
+  },
+  "devDependencies": {
+    "@types/chai": "5.0.1",
+    "@types/mocha": "10.0.10",
+    "@types/node": "24.10.0",
+    "chai": "5.1.2",
+    "mocha": "12.0.3",
+    "typescript": "5.7.2"
+  },
+  "files": [
+    "dist/",
+    "src/",
+    "config/",
+    "test/"
+  ],
+  "dependencies": {
+    "azure-pipelines-task-lib": "5.283.3",
+    "request": "^2.88.2",
+    "request-promise-native": "^1.0.9",
+    "tslib": "2.8.1"
+  }
+}
