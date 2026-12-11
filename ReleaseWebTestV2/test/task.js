@@ -79,4 +79,113 @@ describe('task execution', function () {
             await new Promise(resolve => server.close(resolve));
         }
     });
+
+    it('follows redirects without URL or punycode deprecation warnings', async function () {
+        const seen = [];
+        const server = http.createServer((req, res) => {
+            seen.push(req.headers.authorization);
+            if (req.url === '/redirect') res.writeHead(302, { Location: '/missing' });
+            else res.writeHead(404);
+            res.end();
+        });
+        await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+        try {
+            const url = new URL(`http://127.0.0.1:${server.address().port}/redirect`);
+            url.username = 'user';
+            url.password = 'pass';
+            const output = await new Promise((resolve, reject) => {
+                execFile(process.execPath, ['--pending-deprecation', path.join(taskDirectory, task.execution.Node24.target)], {
+                    env: {
+                        ...process.env,
+                        NODE_NO_WARNINGS: '0',
+                        NO_PROXY: '*',
+                        no_proxy: '*',
+                        INPUT_URL: url.href,
+                        INPUT_EXPECTEDRETURNCODE: '404',
+                        INPUT_RETRYATTEMPTCOUNT: '0',
+                        INPUT_RETRYDELAY: '0',
+                        INPUT_STRICTSSL: 'true'
+                    }
+                }, (error, stdout, stderr) => error ? reject(error) : resolve(stdout + stderr));
+            });
+            assert.match(output, /Status Code is:404/);
+            assert.doesNotMatch(output, /task\.complete result=Failed|DEP0169|DEP0040/);
+            assert.deepStrictEqual(seen, ['Basic dXNlcjpwYXNz', 'Basic dXNlcjpwYXNz']);
+        } finally {
+            await new Promise(resolve => server.close(resolve));
+        }
+    });
+
+    it('uses the configured HTTP proxy and enforces the header limit', async function () {
+        let requests = 0;
+        const proxy = http.createServer((req, res) => {
+            requests++;
+            assert.strictEqual(req.url, 'http://example.test/large');
+            res.setHeader('X-Large', 'a'.repeat(20000));
+            res.writeHead(200);
+            res.end();
+        });
+        await new Promise(resolve => proxy.listen(0, '127.0.0.1', resolve));
+        try {
+            const run = maxHeaderSize => new Promise((resolve, reject) => {
+                execFile(process.execPath, [path.join(taskDirectory, task.execution.Node24.target)], {
+                    env: {
+                        ...process.env,
+                        http_proxy: `http://127.0.0.1:${proxy.address().port}`,
+                        no_proxy: '',
+                        NO_PROXY: '',
+                        INPUT_URL: 'http://example.test/large',
+                        INPUT_EXPECTEDRETURNCODE: '200',
+                        INPUT_RETRYATTEMPTCOUNT: '0',
+                        INPUT_RETRYDELAY: '0',
+                        INPUT_STRICTSSL: 'true',
+                        INPUT_MAXHEADERSIZE: maxHeaderSize
+                    }
+                }, (error, stdout, stderr) => error ? reject(error) : resolve(stdout + stderr));
+            });
+            assert.match(await run('32768'), /Status Code is:200/);
+            assert.match(await run('8192'), /UND_ERR_HEADERS_OVERFLOW/);
+            assert.strictEqual(requests, 2);
+        } finally {
+            await new Promise(resolve => proxy.close(resolve));
+        }
+    });
+
+    it('does not forward URL credentials to a different origin', async function () {
+        let receivedAuthorization;
+        const destination = http.createServer((req, res) => {
+            receivedAuthorization = req.headers.authorization;
+            res.end();
+        });
+        await new Promise(resolve => destination.listen(0, '127.0.0.1', resolve));
+        const redirect = http.createServer((req, res) => {
+            res.writeHead(302, { Location: `http://127.0.0.1:${destination.address().port}/` });
+            res.end();
+        });
+        await new Promise(resolve => redirect.listen(0, '127.0.0.1', resolve));
+        try {
+            const url = new URL(`http://127.0.0.1:${redirect.address().port}/`);
+            url.username = 'user';
+            url.password = 'pass';
+            const output = await new Promise((resolve, reject) => {
+                execFile(process.execPath, [path.join(taskDirectory, task.execution.Node24.target)], {
+                    env: {
+                        ...process.env,
+                        NO_PROXY: '*',
+                        no_proxy: '*',
+                        INPUT_URL: url.href,
+                        INPUT_EXPECTEDRETURNCODE: '200',
+                        INPUT_RETRYATTEMPTCOUNT: '0',
+                        INPUT_RETRYDELAY: '0',
+                        INPUT_STRICTSSL: 'true'
+                    }
+                }, (error, stdout) => error ? reject(error) : resolve(stdout));
+            });
+            assert.match(output, /Status Code is:200/);
+            assert.strictEqual(receivedAuthorization, undefined);
+        } finally {
+            await new Promise(resolve => redirect.close(resolve));
+            await new Promise(resolve => destination.close(resolve));
+        }
+    });
 });

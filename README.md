@@ -20,8 +20,7 @@ Node.js 24 and must also pass the Node.js 20 tests for the fallback handler.
 Run `npm run build` and `npm run stage` to prepare `_package/ReleaseWebTest/v2`.
 The extension package includes the original version 1 task and the staged
 version 2 bundle, without source, tests, or `node_modules`. The version 2 stage
-includes bundled third-party license notices. The `request` dependencies remain
-unchanged.
+includes bundled third-party license notices.
 
 ## Input Value usage
 **Url(s)**
@@ -51,7 +50,7 @@ unchanged.
 -- Checkbox to turn on or off stricSSL on the Request.  Turning this off will let the request ignore certificate issues (such as self-signed certificates).
 
 **Maximum response header size (bytes)**
--- Optional positive integer limit for the total response header size in bytes (up to 2147483647). Leave blank to use the Node.js default. Increase it, for example to 65536, if large response headers cause `HPE_HEADER_OVERFLOW`. This applies to GET responses, including redirects; a HEAD request would still receive response headers.
+-- Optional positive integer limit for the total response header size in bytes (up to 2147483647). Leave blank to use the Node.js default. Increase it, for example to 65536, if large response headers cause a header overflow error. This applies to GET responses, including redirects; a HEAD request would still receive response headers.
 
 ## Smoke Test task goals
 

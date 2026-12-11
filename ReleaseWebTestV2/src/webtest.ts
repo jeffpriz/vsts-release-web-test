@@ -1,7 +1,7 @@
 import * as tl from 'azure-pipelines-task-lib';
-import httprequest = require('request-promise-native');
+import { Agent, Pool, ProxyAgent, request } from 'undici';
 import { setTimeout } from 'timers';
-import { SSL_OP_ALLOW_UNSAFE_LEGACY_RENEGOTIATION } from 'constants';
+const { getProxyForUrl } = require('proxy-from-env');
 
 
 let input_url:string = '';
@@ -22,6 +22,60 @@ async function delay(milliseconds:number)
             
         
     });
+}
+
+async function getStatusCode(address:string):Promise<number>
+{
+    let url = new URL(address);
+    let authorization = '';
+    for(let redirects = 0; ; redirects++)
+    {
+        const proxy = getProxyForUrl(url);
+        const options = {
+            maxHeaderSize: input_maxHeaderSize,
+            headersTimeout: 0,
+            bodyTimeout: 0,
+            connect: { rejectUnauthorized: Boolean(input_strictSSL), timeout: 0 }
+        };
+        const dispatcher = proxy
+            ? new ProxyAgent({
+                ...options,
+                uri: proxy,
+                requestTls: options.connect,
+                proxyTunnel: false,
+                factory: (origin, opts) => new Pool(origin, { ...options, ...opts })
+            })
+            : new Agent(options);
+        try
+        {
+            if(url.username || url.password)
+            {
+                authorization = 'Basic ' + Buffer.from(
+                    decodeURIComponent(url.username) + ':' + decodeURIComponent(url.password)
+                ).toString('base64');
+                url.username = '';
+                url.password = '';
+            }
+            const headers:Record<string, string> = {};
+            if(authorization) headers.authorization = authorization;
+            const response = await request(url, { method: 'GET', dispatcher, headers });
+            await response.body.dump({ limit: Number.MAX_SAFE_INTEGER });
+            const location = response.headers.location;
+            if(response.statusCode >= 300 && response.statusCode < 400 && typeof location === 'string' && location)
+            {
+                if(redirects >= 10) throw new Error('Exceeded maxRedirects');
+                const nextUrl = new URL(location, url);
+                if(nextUrl.origin !== url.origin) authorization = '';
+                url = nextUrl;
+                continue;
+            }
+            return response.statusCode;
+        }
+        finally
+        {
+            await dispatcher.close();
+        }
+    }
 }
 
 
@@ -170,23 +224,13 @@ async function runCheckForUrl(url:string, retryCount:number): Promise<boolean>
             }
         
             attemptCount += 1;
-            var reqOption = {
-                method:'GET',
-                uri:url,
-                simple:false,
-                resolveWithFullResponse: true,
-                strictSSL: input_strictSSL,
-                maxHeaderSize: input_maxHeaderSize
-            };
-
-            tl.debug("Options passed to request: " + JSON.stringify(reqOption));
             var s:string = "";
             try{
-                var result = await httprequest(reqOption);
+                var result = await getStatusCode(url);
                 
-                tl.debug("Result status: " + result.statusCode);
+                tl.debug("Result status: " + result);
 
-                s = result.statusCode;
+                s = result.toString();
                 
             }
             catch(errorR)

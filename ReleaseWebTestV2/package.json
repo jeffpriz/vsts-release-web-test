@@ -40,8 +40,8 @@
   ],
   "dependencies": {
     "azure-pipelines-task-lib": "5.283.3",
-    "request": "^2.88.2",
-    "request-promise-native": "^1.0.9",
-    "tslib": "2.8.1"
+    "proxy-from-env": "1.1.0",
+    "tslib": "2.8.1",
+    "undici": "6.29.2"
   }
 }
