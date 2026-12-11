@@ -69,7 +69,7 @@ describe('response header size', function() {
 
     it('enforces the configured limit on response headers', async function() {
         const output = await runTask('/large', '8192');
-        assert.match(output, /HPE_HEADER_OVERFLOW/);
+        assert.match(output, /UND_ERR_HEADERS_OVERFLOW/);
         assert.match(output, /task\.complete result=Failed/);
     });
 
@@ -78,7 +78,7 @@ describe('response header size', function() {
         assert.match(output, /Status Code is:200/);
         assert.doesNotMatch(output, /task\.complete result=Failed/);
         const limitedOutput = await runTask('/redirect', '8192');
-        assert.match(limitedOutput, /HPE_HEADER_OVERFLOW/);
+        assert.match(limitedOutput, /UND_ERR_HEADERS_OVERFLOW/);
         assert.match(limitedOutput, /task\.complete result=Failed/);
     });
 
