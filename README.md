@@ -7,6 +7,22 @@ This task will do a http or https Get call on a url, or a list of urls and check
 You may place multiple URLs in a comma separated string in the URL input, this allows you to easily set up a check on multiple individual servers in a server farm when applicable.
 You may also Specify a number of retries, so that if a given call fails when first called the task will attempt to retry the call.  This allows for applications where the first call may time out or otherwise fail due to any sort of server "spin up" or other issues, but you don't want to fail the release for those situations.
 
+## Task versions
+Existing pipelines can continue using `oneluckidevWebSmokeTest@1`. To opt in to version 2, change the task reference to `oneluckidevWebSmokeTest@2`; the initial version 2 uses the same inputs and behavior as version 1. The two versions are maintained independently.
+
+## Build and package
+
+From `ReleaseWebTestV2`, run `npm ci` and `npm test`. The tests build and stage
+the minified esbuild bundle, then execute a copy of the staged task outside the
+repository so it cannot load the project's dependencies. The bundle targets
+Node.js 24 and must also pass the Node.js 20 tests for the fallback handler.
+
+Run `npm run build` and `npm run stage` to prepare `_package/ReleaseWebTest/v2`.
+The extension package includes the original version 1 task and the staged
+version 2 bundle, without source, tests, or `node_modules`. The version 2 stage
+includes bundled third-party license notices. The `request` dependencies remain
+unchanged.
+
 ## Input Value usage
 **Url(s)**
  the url or list of URLs to call. The address information should include the protocol desired (http:// or https://).  This may be a list of addresses that are comma separated.

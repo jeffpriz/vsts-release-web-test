@@ -3,8 +3,27 @@ const http = require('http');
 const path = require('path');
 const { execFile } = require('child_process');
 const task = require('../task.json');
+const taskV2 = require('../../ReleaseWebTestV2/task.json');
+const extension = require('../../vss-extension.json');
 
 describe('task execution', function () {
+    it('registers both independent major versions of the same task', function () {
+        assert.strictEqual(task.id, taskV2.id);
+        assert.strictEqual(task.name, 'oneluckidevWebSmokeTest');
+        assert.strictEqual(taskV2.name, task.name);
+        assert.strictEqual(Number(task.version.Major), 1);
+        assert.strictEqual(Number(taskV2.version.Major), 2);
+        assert.deepStrictEqual(taskV2.inputs, task.inputs);
+        assert(extension.files.some(file => file.path === 'ReleaseWebTest' &&
+            file.packagePath === 'ReleaseWebTest/v1'));
+        assert(extension.files.some(file => file.path === '_package/ReleaseWebTest/v2' &&
+            file.packagePath === 'ReleaseWebTest/v2'));
+        const contributions = extension.contributions.filter(contribution =>
+            contribution.type === 'ms.vss-distributed-task.task' &&
+            contribution.properties.name === 'ReleaseWebTest');
+        assert.strictEqual(contributions.length, 1);
+    });
+
     it('declares Node 24 and the Node 20 fallback for the same entry point', function () {
         assert.strictEqual(task.minimumAgentVersion, '4.248.0');
         assert.strictEqual(task.execution.Node24.target, './dist/webtest.js');

@@ -2,7 +2,7 @@
     "manifestVersion": 1,
     "id": "release-web-smoke-test-task",
     "name": "Release Web Smoke Test",
-    "version": "1.0.25",
+    "version": "2.0.1",
     "publisher": "OneLuckiDev",
     "targets": [
         {
@@ -18,7 +18,12 @@
     ],
     "files": [
         {
-            "path": "ReleaseWebTest"
+            "path": "ReleaseWebTest",
+            "packagePath": "ReleaseWebTest/v1"
+        },
+        {
+            "path": "_package/ReleaseWebTest/v2",
+            "packagePath": "ReleaseWebTest/v2"
         },
         {
             "path": "images/icon-small.png",
