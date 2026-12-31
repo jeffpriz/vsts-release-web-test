@@ -19,8 +19,6 @@ The task runs on the build or release agent used by your pipeline. It reads the 
 ## Pipeline logs
 The task writes the tested URLs, status codes and error details to your pipeline logs. Debug logs may include more detail, such as request settings. **This can include credentials or tokens that are part of a URL**, so avoid putting sensitive values in URLs. Access to and retention of pipeline logs are controlled by you and your Azure DevOps organization.
 
-Turning off the **strictSSL** option disables certificate verification, which can expose request data to interception.
-
 ## Third-party services
 Azure DevOps and the Visual Studio Marketplace are provided by Microsoft and are subject to the [Microsoft Privacy Statement](https://privacy.microsoft.com/privacystatement). The publisher may see aggregate extension statistics, reviews and questions that the Marketplace makes available to publishers. Information you post in GitHub issues is public and subject to GitHub's privacy statement.
 
