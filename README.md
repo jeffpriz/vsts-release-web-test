@@ -63,6 +63,9 @@ Since the task is executed by the build agent, your build machines has to have a
 ## Release notes
 **1.0.24:** The task prefers the Node.js 24 handler on agents version 4.265.1 or later. Agent version 4.248.0 or later is required; agents without Node.js 24 use the Node.js 20 handler as a temporary fallback. The Node.js 16 handler has been removed.
 
+## Privacy
+[Privacy Policy](https://github.com/jeffpriz/vsts-release-web-test/blob/master/PRIVACY.md)
+
 ## Images
 ![Smoke web test task preview](images/task.png)
 ![Smoke web test task preview detail](images/input.PNG)
