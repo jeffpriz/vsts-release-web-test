@@ -68,6 +68,12 @@
         }
     },
     "links": {
+        "support": {
+            "uri": "https://github.com/jeffpriz/vsts-release-web-test/issues"
+        },
+        "repository": {
+            "uri": "https://github.com/jeffpriz/vsts-release-web-test"
+        },
         "privacypolicy": {
             "uri": "https://github.com/jeffpriz/vsts-release-web-test/blob/master/PRIVACY.md"
         }
