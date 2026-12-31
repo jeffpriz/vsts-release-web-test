@@ -2,7 +2,7 @@
     "manifestVersion": 1,
     "id": "release-web-smoke-test-task",
     "name": "Release Web Smoke Test",
-    "version": "2.0.2",
+    "version": "2.0.3",
     "publisher": "OneLuckiDev",
     "targets": [
         {
@@ -65,6 +65,11 @@
     "content": {
         "details": {
             "path": "README.md"
+        }
+    },
+    "links": {
+        "privacypolicy": {
+            "uri": "https://github.com/jeffpriz/vsts-release-web-test/blob/master/PRIVACY.md"
         }
     },
     "repository": {
